@@ -60,4 +60,13 @@ export const keyChainProducts: Product[] = [
     categoryAnchor: "category-key-chains",
     description: "Meet your new little ocean buddy! 💙 This adorable handmade crochet whale features a cute smile, rosy cheeks and tiny fins.",
   },
+  {
+    id: "webby-the-little-spider-keychain",
+    name: "Webby The Little Spider Keychain",
+    price: "₹199",
+    image: "/product_images/key-chains/Webby The Little Spider Keychain.png",
+    category: "Key Chains",
+    categoryAnchor: "category-key-chains",
+    description: "A fun little superhero-inspired crochet companion, handmade with carefully detailed stitches, bold red yarn and signature black-and-white eyes. 🕷️",
+  },
 ];
