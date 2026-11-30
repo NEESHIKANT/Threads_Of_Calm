@@ -39,7 +39,7 @@ The cart optionally asks for the customer's name, then records it with the check
    - `GOOGLE_SHEETS_WEBHOOK_SECRET`: the exact same secret from step 3.
    Use [`.env.example`](./.env.example) as a template. Never put the secret in client-side code or commit it.
 6. If updating an existing Apps Script deployment, go to **Deploy → Manage deployments**, click the pencil icon, select **New version**, and deploy the update.
-7. Restart/redeploy the website. The first sheet tab must have the headers `Date/time`, `Name`, `Items`, `Subtotal`, `Shipping`, `Total`, `Status` in its first row. If the tab already has the previous headers, the script inserts the `Name` column after `Date/time` without removing the existing order data. If the tab is empty, it adds all headers automatically.
+7. Restart/redeploy the website. The first sheet tab must have the headers `Date/time`, `Name`, `Items`, `Subtotal`, `Shipping`, `Total`, `Status` in its first row. After the next order is recorded, the script changes the `Total` header cell to a live `Total = ₹...` sum and recognizes that heading for future orders. If the tab already has the previous headers, the script inserts the `Name` column after `Date/time` without removing the existing order data. If the tab is empty, it adds all headers automatically.
 
 ## Project structure
 
@@ -53,5 +53,5 @@ The cart optionally asks for the customer's name, then records it with the check
 This project is ready to be uploaded to GitHub and connected to Vercel for public hosting.
 
 git add .
-git commit -m "Key Chain Added"
+git commit -m "Mobile view change More Seamless"
 git push origin main

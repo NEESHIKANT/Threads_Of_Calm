@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { products, type Product } from "./data/products";
 import bulkOrders from "../product_images/Bulk Orders Bigger Savings.png";
 import handmadeLove from "../product_images/Handmade with Love.png";
@@ -11,6 +12,7 @@ import perfectForGifting from "../product_images/Perfect for gifting.png";
 type CartItem = Product & { quantity: number };
 
 export default function Home() {
+	const router = useRouter();
 	const [cart, setCart] = useState<CartItem[]>([]);
 	const [hasHydratedCart, setHasHydratedCart] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
@@ -109,7 +111,7 @@ export default function Home() {
 					<a href="/#contact" onClick={() => setMobileMenuOpen(false)}>Contact</a>
 				</div>
 				<div className="actions">
-					{searchOpen && <form className="nav-search" onSubmit={(event) => { event.preventDefault(); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products..." aria-label="Search products"/><button type="button" aria-label="Close search" onClick={() => { setQuery(""); setSearchOpen(false); }}>×</button></form>}
+					{searchOpen && <form className="nav-search" onSubmit={(event) => { event.preventDefault(); const params = new URLSearchParams(); if (query.trim()) params.set("q", query.trim()); router.push(`/shop${params.size ? `?${params.toString()}` : ""}`); }}><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all products..." aria-label="Search all products"/><button type="button" aria-label="Close search" onClick={() => { setQuery(""); setSearchOpen(false); }}>×</button></form>}
 					<button aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>⌕</button>
 					<a className="cart" href="/cart" aria-label={`View cart, ${cartCount} items`}>🛒<b>{cartCount}</b></a>
 					<a className="whatsapp" href={`https://wa.me/9040710818?text=${inquiryMessage}`}>◉ &nbsp; Custom Orders</a>

@@ -28,7 +28,7 @@ function doPost(event) {
 
     let columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
     let headerRow = sheet.getRange(1, 1, 1, columnCount).getValues()[0]
-      .map(function (header) { return String(header).trim().toLowerCase(); });
+      .map(normalizeHeader);
 
     if (sheet.getLastRow() > 0 && headerRow.indexOf("name") < 0) {
       const requiredExistingHeaders = ["date/time", "items", "subtotal", "shipping", "total", "status"];
@@ -40,7 +40,7 @@ function doPost(event) {
       sheet.getRange(1, 2).setValue("Name");
       columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
       headerRow = sheet.getRange(1, 1, 1, columnCount).getValues()[0]
-        .map(function (header) { return String(header).trim().toLowerCase(); });
+        .map(normalizeHeader);
     }
 
     const columns = HEADERS.map(function (header) { return headerRow.indexOf(header.toLowerCase()); });
@@ -57,6 +57,10 @@ function doPost(event) {
     row[columns[4]] = data.shipping;
     row[columns[5]] = data.total;
     row[columns[6]] = data.status;
+
+    const totalCell = sheet.getRange(1, columns[5] + 1);
+    const totalColumn = totalCell.getA1Notation().replace(/\d+$/, "");
+    totalCell.setFormula('="Total = ₹"&TEXT(SUM(' + totalColumn + '2:' + totalColumn + '),"#,##0.00")');
     sheet.appendRow(row);
 
     return jsonResponse({ ok: true });
@@ -64,6 +68,11 @@ function doPost(event) {
     console.error(error);
     return jsonResponse({ ok: false, error: "Could not write to the order sheet." });
   }
+}
+
+function normalizeHeader(header) {
+  const value = String(header).trim().toLowerCase();
+  return value.indexOf("total =") === 0 ? "total" : value;
 }
 
 function sheetSafeText(value) {

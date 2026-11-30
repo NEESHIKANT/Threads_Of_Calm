@@ -27,6 +27,7 @@ function ShopPageContent() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [hasHydratedCart, setHasHydratedCart] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<"All" | ProductCategory>("All");
+  const [query, setQuery] = useState("");
   const [bundleOpenProduct, setBundleOpenProduct] = useState<string | null>(null);
   const [productImageIndexes, setProductImageIndexes] = useState<Record<string, number>>({});
 
@@ -59,9 +60,15 @@ function ShopPageContent() {
       ? (urlCategory as "All" | ProductCategory)
       : "All";
     setSelectedCategory(nextCategory);
+    setQuery(searchParams.get("q") ?? "");
   }, [searchParams]);
 
-  const filteredProducts = selectedCategory === "All" ? products : products.filter((product) => product.category === selectedCategory);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+    const searchableText = `${product.name} ${product.description} ${product.category}`.toLocaleLowerCase();
+    return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
+  });
   const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -85,9 +92,32 @@ function ShopPageContent() {
     } else {
       params.set("category", value);
     }
+    if (query.trim()) {
+      params.set("q", query.trim());
+    } else {
+      params.delete("q");
+    }
     const nextUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
     setMobileMenuOpen(false);
     router.push(nextUrl);
+  };
+
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams(searchParams.toString());
+    if (query.trim()) {
+      params.set("q", query.trim());
+    } else {
+      params.delete("q");
+    }
+    router.push(params.toString() ? `/shop?${params.toString()}` : "/shop");
+  };
+
+  const clearSearch = () => {
+    setQuery("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("q");
+    router.replace(params.toString() ? `/shop?${params.toString()}` : "/shop");
   };
 
   const changeQuantity = (product: Product, change: number) => {
@@ -149,18 +179,53 @@ function ShopPageContent() {
           <p>Browse the full collection of thoughtful crochet gifts, accessories, and home décor.</p>
         </header>
 
-        <div className="all-products-filter">
-          <label htmlFor="categoryFilter">Filter by category</label>
-          <select id="categoryFilter" value={selectedCategory} onChange={(event) => updateCategory(event.target.value as "All" | ProductCategory)}>
+        <div className="all-products-toolbar">
+          <form className="catalog-search" role="search" onSubmit={submitSearch}>
+            <label className="visually-hidden" htmlFor="catalogSearch">Search products</label>
+            <input
+              id="catalogSearch"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by product, category, or occasion"
+            />
+            {query && <button className="catalog-search-clear" type="button" onClick={clearSearch}>Clear</button>}
+            <button className="catalog-search-submit" type="submit">Search</button>
+          </form>
+          <div className="all-products-filter">
+            <label htmlFor="categoryFilter">Category</label>
+            <select id="categoryFilter" value={selectedCategory} onChange={(event) => updateCategory(event.target.value as "All" | ProductCategory)}>
             {categoryOptions.map((category) => (
               <option key={category} value={category}>{category === "All" ? "All categories" : category}</option>
             ))}
-          </select>
+            </select>
+          </div>
         </div>
+
+        <div className="all-products-categories" aria-label="Browse by category">
+          {categoryOptions.map((category) => {
+            const count = category === "All" ? products.length : products.filter((product) => product.category === category).length;
+            return (
+              <button
+                className={selectedCategory === category ? "category-chip selected" : "category-chip"}
+                key={category}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                onClick={() => updateCategory(category)}
+              >
+                {category === "All" ? "All" : category}<span>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="all-products-results" aria-live="polite">
+          Showing {filteredProducts.length} of {products.length} handmade pieces
+        </p>
 
         <div className="all-products-grid">
           {filteredProducts.length === 0 ? (
-            <p className="empty-search">No handmade pieces are available in this category yet.</p>
+            <p className="empty-search">No handmade pieces match your search. Try another name or category.</p>
           ) : (
             filteredProducts.map((product, index) => {
               const productSlides = getProductSlides(product);
