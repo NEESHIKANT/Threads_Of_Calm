@@ -29,6 +29,7 @@ export default function AboutPage() {
           <div className="nav-dropdown">
             <Link className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></Link>
             <div className="category-menu">
+              <Link href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></Link>
               <Link href="/shop?category=Home%20D%C3%A9cor" onClick={() => setMobileMenuOpen(false)}>Home Décor <small>Wall hangings & crochet pots</small></Link>
               <Link href="/shop?category=Bag%20Charms" onClick={() => setMobileMenuOpen(false)}>Bag Charms <small>Little handmade accessories</small></Link>
               <Link href="/shop?category=Fridge%20Magnets" onClick={() => setMobileMenuOpen(false)}>Fridge Magnets <small>Cheerful handmade keepsakes</small></Link>

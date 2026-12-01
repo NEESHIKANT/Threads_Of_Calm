@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { products, type Product } from "./data/products";
+import { products, type Product, type ProductCategory } from "./data/products";
+import { bestsellerProducts } from "./data/products/bestsellers";
 import bulkOrders from "../product_images/Bulk Orders Bigger Savings.png";
 import handmadeLove from "../product_images/Handmade with Love.png";
 import favouriteColours from "../product_images/Made in your favourite Colours.png";
@@ -11,6 +12,16 @@ import perfectForGifting from "../product_images/Perfect for gifting.png";
 
 type CartItem = Product & { quantity: number };
 
+const collectionCategories = products.reduce<Array<{ name: ProductCategory; image: string; count: number }>>((categories, product) => {
+	const category = categories.find((item) => item.name === product.category);
+	if (category) {
+		category.count += 1;
+	} else {
+		categories.push({ name: product.category, image: product.image, count: 1 });
+	}
+	return categories;
+}, []);
+
 export default function Home() {
 	const router = useRouter();
 	const [cart, setCart] = useState<CartItem[]>([]);
@@ -18,7 +29,6 @@ export default function Home() {
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-	const [bundleOpenProduct, setBundleOpenProduct] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (typeof window === "undefined") return;
@@ -42,38 +52,24 @@ export default function Home() {
 		if (!hasHydratedCart || typeof window === "undefined") return;
 		localStorage.setItem("threads-of-calm-cart", JSON.stringify(cart));
 	}, [cart, hasHydratedCart]);
-	const featuredProductIds = [
-		"sunshine-fridge-magnet",
-		"blossom-ring-wall-hanging",
-		"daisy-bloom-crochet-pot",
-		"sunshine-hug-curtain-tiebacks",
-		"daisy-tassel-curtain-tiebacks",
-		"ivory-blossom-bag-charm",
-		"strawberry-pop-bag-charm",
-		"berry-sweet-key-chain",
-	];
-	const visibleProducts = products
-		.filter((product) => featuredProductIds.includes(product.id))
-		.filter((product) => product.name.toLowerCase().includes(query.toLowerCase()));
 	const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
-
-	const changeQuantity = (product: (typeof products)[number], change: number) => {
-		setCart((items) => {
-			const current = items.find((item) => item.id === product.id);
-			if (!current && change > 0) return [...items, { ...product, quantity: change }];
-			return items
-				.map((item) => item.id === product.id ? { ...item, ...product, quantity: item.quantity + change } : item)
-				.filter((item) => item.quantity > 0);
-		});
-	};
-	const scrollCollection = (direction: "previous" | "next") => {
-		const collectionGrid = document.getElementById("collection-products");
-		if (!collectionGrid) return;
-		collectionGrid.scrollBy({
-			left: collectionGrid.clientWidth * (direction === "next" ? 1 : -1) * 0.8,
+	const scrollCategories = (direction: "previous" | "next") => {
+		const categoryGrid = document.getElementById("collection-categories");
+		if (!categoryGrid) return;
+		categoryGrid.scrollBy({
+			left: categoryGrid.clientWidth * (direction === "next" ? 1 : -1) * 0.8,
 			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
 		});
 	};
+	const scrollBestsellers = (direction: "previous" | "next") => {
+		const bestsellerGrid = document.getElementById("bestseller-products");
+		if (!bestsellerGrid) return;
+		bestsellerGrid.scrollBy({
+			left: bestsellerGrid.clientWidth * (direction === "next" ? 1 : -1) * 0.8,
+			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+		});
+	};
+
 	const inquiryMessage = encodeURIComponent("Hi Sandhya, I want to know more about your products and pricing. Can you please help me?");
 
 	return (
@@ -97,6 +93,7 @@ export default function Home() {
 					<div className="nav-dropdown">
 						<a className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></a>
 						<div className="category-menu">
+							<a href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></a>
 							<a href="/shop?category=Home%20D%C3%A9cor" onClick={() => setMobileMenuOpen(false)}>Home Décor <small>Wall hangings & crochet pots</small></a>
 							<a href="/shop?category=Bag%20Charms" onClick={() => setMobileMenuOpen(false)}>Bag Charms <small>Little handmade accessories</small></a>
 							<a href="/shop?category=Fridge%20Magnets" onClick={() => setMobileMenuOpen(false)}>Fridge Magnets <small>Cheerful handmade keepsakes</small></a>
@@ -127,57 +124,75 @@ export default function Home() {
 									<p>Thoughtfully handcrafted crochet products, perfect for gifting and everyday joy.</p>
 								</div>
 							</div>
-							<div className="collection-carousel">
-								<div className="product-grid" id="collection-products">
-									{visibleProducts.map((product) => {
-										const item = cart.find((cartItem) => cartItem.name === product.name);
-										return (
-											<article className="product" id={product.categoryAnchor} key={product.name}>
-											<a className="product-card-image-link" href={`/product/${product.id}`} aria-label={`View ${product.name}`}>
-												<img src={product.image} alt={product.name} />
-											</a>
-											<h3><a href={`/product/${product.id}`}>{product.name}</a></h3>
-											<strong>{product.price}</strong>
-											{(() => {
-												if (product.bundleOptions && !item) {
-													const showBundleOptions = bundleOpenProduct === product.name;
-													return <>
-														<button className="product-order" type="button" onClick={() => setBundleOpenProduct((current) => current === product.name ? null : product.name)}>🛒 &nbsp; Add to Cart</button>
-														{showBundleOptions && <div className="product-bundle-options">
-															<button className="product-bundle-option" type="button" onClick={() => { setBundleOpenProduct(null); changeQuantity(product, 1); }}>Buy 1 · {product.price}</button>
-															{product.bundleOptions.filter((option) => option.quantity !== 1).map((option) => <button className="product-bundle-option" key={`${product.name}-${option.label}`} onClick={() => { setBundleOpenProduct(null); changeQuantity(product, option.quantity); }}>{option.label} · {option.price}</button>)}
-														</div>}
-													</>;
-												}
-												return item
-													? <div className="quantity-control product-quantity">
-														<button aria-label={`Remove one ${product.name}`} onClick={() => changeQuantity(product, -1)}>−</button>
-														<span>{item.quantity}</span>
-														<button aria-label={`Add one ${product.name}`} onClick={() => changeQuantity(product, 1)}>+</button>
-													</div>
-													: <button onClick={() => changeQuantity(product, 1)}>🛒 &nbsp; Add to Cart</button>;
-											})()}
-										</article>
-									);
-									})}
-									<a className="view-all-products-card" href="/shop">
-										<span>Discover every handmade piece</span>
-										<strong>View All Products <span aria-hidden="true">→</span></strong>
+							<div className="collection-category-carousel">
+								<div className="collection-category-grid" id="collection-categories">
+									{collectionCategories.map((category) => (
+										<a className="collection-category-card" href={`/shop?category=${encodeURIComponent(category.name)}`} key={category.name}>
+											<span className="collection-category-image">
+												<img src={category.image} alt="" loading="lazy" />
+											</span>
+											<span className="collection-category-info">
+												<strong>{category.name}</strong>
+												<small>{category.count} handmade {category.count === 1 ? "piece" : "pieces"}</small>
+											</span>
+										</a>
+									))}
+									<a className="collection-category-card collection-category-all" href="/shop">
+										<span className="collection-category-all-icon" aria-hidden="true">✿</span>
+										<span className="collection-category-info">
+											<strong>View All Products</strong>
+											<small>Discover every handmade piece</small>
+										</span>
+										<span className="collection-category-arrow" aria-hidden="true">→</span>
 									</a>
 								</div>
-								<div className="collection-slider-controls" aria-label="Collection carousel controls">
-									<button type="button" aria-label="Previous products" aria-controls="collection-products" onClick={() => scrollCollection("previous")}>←</button>
-									<button type="button" aria-label="Next products" aria-controls="collection-products" onClick={() => scrollCollection("next")}>→</button>
+								<div className="collection-slider-controls" aria-label="Category carousel controls">
+									<button type="button" aria-label="Previous categories" aria-controls="collection-categories" onClick={() => scrollCategories("previous")}>←</button>
+									<button type="button" aria-label="Next categories" aria-controls="collection-categories" onClick={() => scrollCategories("next")}>→</button>
 								</div>
 							</div>
-							{visibleProducts.length === 0 && <p className="empty-search">No handmade pieces match that search.</p>}
+						</section>
+
+						<section className="bestsellers-section" aria-labelledby="bestsellers-heading">
+							<div className="section-heading">
+								<div>
+									<h2 id="bestsellers-heading">Bestsellers <span>〰</span></h2>
+									<p>Our most-loved handmade pieces, chosen just for you.</p>
+								</div>
+							</div>
+							<div className="bestseller-carousel">
+								<div className="bestseller-grid" id="bestseller-products">
+									{bestsellerProducts.map((product) => (
+										<a className="bestseller-card" href={`/product/${product.id}`} key={product.id}>
+											<span className="bestseller-card-image">
+												<img src={product.image} alt="" loading="lazy" />
+											</span>
+											<span className="bestseller-card-info">
+												<strong>{product.name}</strong>
+												<small>{product.price}</small>
+											</span>
+										</a>
+									))}
+									<a className="bestseller-card bestseller-view-all" href="/shop?category=Bestsellers">
+										<span className="bestseller-view-all-icon" aria-hidden="true">✿</span>
+										<span className="bestseller-card-info">
+											<strong>View All Best Sellers</strong>
+											<small>Explore all our customer favourites</small>
+										</span>
+									</a>
+								</div>
+								<div className="bestseller-slider-controls" aria-label="Bestsellers carousel controls">
+									<button type="button" aria-label="Previous bestsellers" aria-controls="bestseller-products" onClick={() => scrollBestsellers("previous")}>←</button>
+									<button type="button" aria-label="Next bestsellers" aria-controls="bestseller-products" onClick={() => scrollBestsellers("next")}>→</button>
+								</div>
+							</div>
 						</section>
 
 			<section className="contact-section" id="contact">
 				<p className="eyebrow">WE’D LOVE TO HEAR FROM YOU</p>
 				<h2>Get in touch <span>〰</span></h2>
 				<div className="contact-options">
-					<a href="https://mail.google.com/mail/?view=cm&fs=1&to=threadsofcalm1%40gmail.com" target="_blank" rel="noreferrer"><span className="contact-icon email-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17z"/><path d="m4 7 8 6 8-6"/></svg></span><small>Email</small><strong className="contact-email">threadsofcalm1@gmail.com</strong></a>
+					<a aria-label="Email Threads of Calm" href="https://mail.google.com/mail/?view=cm&fs=1&to=threadsofcalm1%40gmail.com" target="_blank" rel="noreferrer"><span className="contact-icon email-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17z"/><path d="m4 7 8 6 8-6"/></svg></span><small>Email</small><strong className="contact-email">threadsofcalm1@gmail.com</strong></a>
 					<a href="tel:+919040710818"><span className="contact-icon phone-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.1 3.8 9.8 7l-1.9 2.1a15.2 15.2 0 0 0 7 7l2.1-1.9 3.2 2.7-.9 3.4c-.2.7-.9 1.2-1.7 1.1C9.3 20.3 3.7 14.7 2.6 6.4c-.1-.8.4-1.5 1.1-1.7z"/></svg></span><small>Phone / WhatsApp</small><strong>+91 90407 10818</strong></a>
 					<a href="https://www.instagram.com/my_threads_of_calm?stkn=MTR3dHVqanI5bnNqdA==" target="_blank" rel="noreferrer"><span className="social-icon instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor="#ffb900"/><stop offset="48%" stopColor="#ff0169"/><stop offset="100%" stopColor="#7638fa"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="url(#instagram-gradient)" strokeWidth="2.4"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="url(#instagram-gradient)" strokeWidth="2.2"/><circle cx="17.6" cy="6.7" r="1.35" fill="#ff3864"/></svg></span><small>Instagram</small><strong>@my_threads_of_calm</strong></a>
 					<a href="https://www.facebook.com/" target="_blank" rel="noreferrer"><span className="social-icon facebook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5H17V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V21h3.2Z" fill="currentColor"/></svg></span><small>Facebook</small><strong>www.facebook.com</strong></a>

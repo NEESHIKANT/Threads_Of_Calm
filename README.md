@@ -53,5 +53,5 @@ The cart optionally asks for the customer's name, then records it with the check
 This project is ready to be uploaded to GitHub and connected to Vercel for public hosting.
 
 git add .
-git commit -m "Mobile view change More Seamless"
+git commit -m "Best seller added UI changes "
 git push origin main

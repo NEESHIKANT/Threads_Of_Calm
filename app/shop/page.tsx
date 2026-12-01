@@ -5,11 +5,14 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { products, type Product, type ProductCategory } from "../data/products";
+import { bestsellerProducts, isBestseller } from "../data/products/bestsellers";
 
 type CartItem = Product & { quantity: number };
+type ShopCategory = "All" | ProductCategory | "Bestsellers";
 
-const categoryOptions: Array<"All" | ProductCategory> = [
+const categoryOptions: ShopCategory[] = [
   "All",
+  "Bestsellers",
   "Home Décor",
   "Bag Charms",
   "Fridge Magnets",
@@ -26,7 +29,7 @@ function ShopPageContent() {
   const searchParams = useSearchParams();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [hasHydratedCart, setHasHydratedCart] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<"All" | ProductCategory>("All");
+  const [selectedCategory, setSelectedCategory] = useState<ShopCategory>("All");
   const [query, setQuery] = useState("");
   const [bundleOpenProduct, setBundleOpenProduct] = useState<string | null>(null);
   const [productImageIndexes, setProductImageIndexes] = useState<Record<string, number>>({});
@@ -56,16 +59,19 @@ function ShopPageContent() {
 
   useEffect(() => {
     const urlCategory = searchParams.get("category");
-    const nextCategory = urlCategory && categoryOptions.includes(urlCategory as "All" | ProductCategory)
-      ? (urlCategory as "All" | ProductCategory)
+    const nextCategory = urlCategory && categoryOptions.includes(urlCategory as ShopCategory)
+      ? (urlCategory as ShopCategory)
       : "All";
     setSelectedCategory(nextCategory);
     setQuery(searchParams.get("q") ?? "");
   }, [searchParams]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+  const categoryProducts = selectedCategory === "Bestsellers" ? bestsellerProducts : products;
+  const filteredProducts = categoryProducts.filter((product) => {
+    const matchesCategory = selectedCategory === "All"
+      || selectedCategory === "Bestsellers"
+      || product.category === selectedCategory;
     const searchableText = `${product.name} ${product.description} ${product.category}`.toLocaleLowerCase();
     return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
   });
@@ -84,7 +90,7 @@ function ShopPageContent() {
     }));
   };
 
-  const updateCategory = (value: "All" | ProductCategory) => {
+  const updateCategory = (value: ShopCategory) => {
     setSelectedCategory(value);
     const params = new URLSearchParams(searchParams.toString());
     if (value === "All") {
@@ -153,6 +159,7 @@ function ShopPageContent() {
           <div className="nav-dropdown">
             <Link className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></Link>
             <div className="category-menu">
+              <Link href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></Link>
               <Link href="/shop?category=Home%20D%C3%A9cor" onClick={() => setMobileMenuOpen(false)}>Home Décor <small>Wall hangings & crochet pots</small></Link>
               <Link href="/shop?category=Bag%20Charms" onClick={() => setMobileMenuOpen(false)}>Bag Charms <small>Little handmade accessories</small></Link>
               <Link href="/shop?category=Fridge%20Magnets" onClick={() => setMobileMenuOpen(false)}>Fridge Magnets <small>Cheerful handmade keepsakes</small></Link>
@@ -175,8 +182,8 @@ function ShopPageContent() {
       <section className="all-products-page">
         <header className="all-products-heading">
           <p className="eyebrow">MADE WITH CALM, STITCHED WITH LOVE</p>
-          <h1>All Handmade Pieces <span>〰</span></h1>
-          <p>Browse the full collection of thoughtful crochet gifts, accessories, and home décor.</p>
+          <h1>{selectedCategory === "Bestsellers" ? "Bestsellers" : "All Handmade Pieces"} <span>〰</span></h1>
+          <p>{selectedCategory === "Bestsellers" ? "Browse our most-loved handmade pieces." : "Browse the full collection of thoughtful crochet gifts, accessories, and home décor."}</p>
         </header>
 
         <div className="all-products-toolbar">
@@ -194,7 +201,7 @@ function ShopPageContent() {
           </form>
           <div className="all-products-filter">
             <label htmlFor="categoryFilter">Category</label>
-            <select id="categoryFilter" value={selectedCategory} onChange={(event) => updateCategory(event.target.value as "All" | ProductCategory)}>
+            <select id="categoryFilter" value={selectedCategory} onChange={(event) => updateCategory(event.target.value as ShopCategory)}>
             {categoryOptions.map((category) => (
               <option key={category} value={category}>{category === "All" ? "All categories" : category}</option>
             ))}
@@ -204,7 +211,11 @@ function ShopPageContent() {
 
         <div className="all-products-categories" aria-label="Browse by category">
           {categoryOptions.map((category) => {
-            const count = category === "All" ? products.length : products.filter((product) => product.category === category).length;
+            const count = category === "All"
+              ? products.length
+              : category === "Bestsellers"
+                ? bestsellerProducts.length
+                : products.filter((product) => product.category === category).length;
             return (
               <button
                 className={selectedCategory === category ? "category-chip selected" : "category-chip"}
