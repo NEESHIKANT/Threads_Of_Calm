@@ -25,7 +25,7 @@ export const seasonalProducts: Product[] = [
     id: "rudolph-the-reindeer-crochet-ornament",
     name: "Rudolph The Reindeer Crochet Ornament 🦌",
     price: "₹149",
-    image: "/product_images/seasonal/Rudolph the Reindeer Crochet Ornament.png",
+    image: "/product_images/seasonal/Rudolph The Reindeer Crochet Ornament.png",
     category: "Home Décor",
     description: "A cute handmade crochet reindeer with a bright red nose, adorable antlers and a cheerful smile. Perfect for adding a little festive charm to your Christmas tree!",
     bundleOptions: [

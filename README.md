@@ -98,5 +98,5 @@ To permanently remove the Christmas code, delete or comment out these marked blo
    - Delete this file after removing the `ChristmasSleigh` import and conditional animation block from `app/layout.tsx`.
 
 git add .
-git commit -m " Christmas Products added"
+git commit -m " product correction"
 git push origin main
