@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { products, type Product, type ProductCategory } from "./data/products";
 import { bestsellerProducts } from "./data/products/bestsellers";
@@ -29,6 +29,27 @@ export default function Home() {
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const navRef = useRef<HTMLElement | null>(null);
+
+	useEffect(() => {
+		if (!mobileMenuOpen) return;
+
+		const closeOnOutsideClick = (event: PointerEvent) => {
+			if (event.target instanceof Node && !navRef.current?.contains(event.target)) {
+				setMobileMenuOpen(false);
+			}
+		};
+		const closeOnEscape = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setMobileMenuOpen(false);
+		};
+
+		document.addEventListener("pointerdown", closeOnOutsideClick);
+		document.addEventListener("keydown", closeOnEscape);
+		return () => {
+			document.removeEventListener("pointerdown", closeOnOutsideClick);
+			document.removeEventListener("keydown", closeOnEscape);
+		};
+	}, [mobileMenuOpen]);
 
 	useEffect(() => {
 		if (typeof window === "undefined") return;
@@ -74,7 +95,7 @@ export default function Home() {
 
 	return (
 		<main>
-			<nav className="nav home-nav">
+			<nav className="nav home-nav" ref={navRef}>
 				<a className="brand" href="/"><img src="/logo.png" alt="Threads of Calm logo" /></a>
 				<button
 					className="mobile-menu-toggle"

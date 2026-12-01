@@ -3,9 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { products, type Product, type ProductCategory } from "../data/products";
-import { bestsellerProducts, isBestseller } from "../data/products/bestsellers";
+import { bestsellerProducts } from "../data/products/bestsellers";
 
 type CartItem = Product & { quantity: number };
 type ShopCategory = "All" | ProductCategory | "Bestsellers";
@@ -24,6 +24,19 @@ const categoryOptions: ShopCategory[] = [
   "Accessories",
 ];
 
+const getStableProductOrder = (productId: string) => {
+  let hash = 2166136261;
+  for (let index = 0; index < productId.length; index += 1) {
+    hash = Math.imul(hash ^ productId.charCodeAt(index), 16777619);
+  }
+  return hash >>> 0;
+};
+
+const shuffledProducts = [...products].sort((first, second) =>
+  getStableProductOrder(first.id) - getStableProductOrder(second.id)
+  || first.id.localeCompare(second.id),
+);
+
 function ShopPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,6 +46,28 @@ function ShopPageContent() {
   const [query, setQuery] = useState("");
   const [bundleOpenProduct, setBundleOpenProduct] = useState<string | null>(null);
   const [productImageIndexes, setProductImageIndexes] = useState<Record<string, number>>({});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -67,7 +102,11 @@ function ShopPageContent() {
   }, [searchParams]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const categoryProducts = selectedCategory === "Bestsellers" ? bestsellerProducts : products;
+  const categoryProducts = selectedCategory === "Bestsellers"
+    ? bestsellerProducts
+    : selectedCategory === "All"
+      ? shuffledProducts
+      : products;
   const filteredProducts = categoryProducts.filter((product) => {
     const matchesCategory = selectedCategory === "All"
       || selectedCategory === "Bestsellers"
@@ -76,8 +115,6 @@ function ShopPageContent() {
     return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
   });
   const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   const getProductSlides = (product: Product) => {
     const videoIndex = product.video ? (product.images?.length ? product.images.length : 1) : -1;
     return [
@@ -138,7 +175,7 @@ function ShopPageContent() {
 
   return (
     <main>
-      <nav className="nav">
+      <nav className="nav shop-nav" ref={navRef}>
         <Link className="brand" href="/" aria-label="Threads of Calm home" onClick={() => setMobileMenuOpen(false)}>
           <img src="/logo.png" alt="Threads of Calm logo" />
         </Link>

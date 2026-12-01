@@ -660,6 +660,16 @@ body {
     position: relative;
   }
 
+  .shop-nav,
+  .product-detail-nav { padding-top: 0; padding-bottom: 0; }
+
+  .home-nav {
+    display: block;
+    height: 66px;
+    min-height: 66px;
+    padding: 0;
+  }
+
   .brand {
     flex-shrink: 0;
     display: flex;
@@ -670,6 +680,16 @@ body {
   }
 
   .brand img { width: 43px; height: 43px; }
+  .home-nav .brand img { width: 64px; height: 64px; }
+  .shop-nav .brand img,
+  .product-detail-nav .brand img { width: 64px; height: 64px; }
+  .home-nav .brand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
 
   .links {
     position: absolute;
@@ -770,14 +790,44 @@ body {
     margin-right: 2px;
     gap: 8px;
   }
-  .home-nav .actions { margin-right: 0; gap: 4px; }
-  .home-nav .actions > button { min-width: 24px; padding: 0; font-size: 22px; }
-  .home-nav .actions .cart { font-size: 18px; }
-  .home-nav .whatsapp { margin-right: 0; padding: 7px 3px; font-size: 8px; }
+  .shop-nav .actions { transform: translateX(12px); }
+  .home-nav .actions {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .home-nav .actions > button {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 36px;
+    padding: 0;
+    font-size: 24px;
+  }
+  .home-nav .actions .cart {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 36px;
+    font-size: 19px;
+  }
+  .home-nav .actions .whatsapp {
+    flex: 0 0 78px;
+    width: 78px;
+    height: 34px;
+    margin: 0;
+    padding: 4px 2px;
+    font-size: 8px;
+  }
 
   .mobile-menu-toggle {
-    grid-column: 1;
-    grid-row: 1;
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    z-index: 2;
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
@@ -790,6 +840,7 @@ body {
     background: #fffdf7;
     cursor: pointer;
     margin-left: 0;
+    transform: translateY(-50%);
   }
 
   .mobile-menu-toggle span {
@@ -947,6 +998,35 @@ body {
 }
 @media (max-width: 360px) {
   .hero h1 { font-size: 40px; }
-  .home-nav .whatsapp { width: 30px; height: 30px; padding: 0; overflow: hidden; font-size: 0; }
-  .home-nav .whatsapp::before { content: "◉"; font-size: 15px; }
+  .shop-nav .actions { transform: none; }
+  .shop-nav .actions .whatsapp {
+    flex-basis: 64px;
+    width: 64px;
+    overflow: hidden;
+    padding: 4px 3px;
+    font-size: 0;
+  }
+  .shop-nav .actions .whatsapp::before {
+    content: "◉ Custom";
+    font-size: 9px;
+  }
+  .home-nav .actions { right: 14px; gap: 1px; }
+  .home-nav .actions > button,
+  .home-nav .actions .cart {
+    flex-basis: 24px;
+    width: 24px;
+    font-size: 18px;
+  }
+  .home-nav .actions .whatsapp {
+    flex-basis: 54px;
+    width: 54px;
+    overflow: hidden;
+    padding: 4px 3px;
+    font-size: 0;
+  }
+  .home-nav .actions .whatsapp::before {
+    content: "◉ Custom";
+    font-size: 9px;
+  }
+  .home-nav .mobile-menu-toggle { width: 36px; height: 36px; }
 }
