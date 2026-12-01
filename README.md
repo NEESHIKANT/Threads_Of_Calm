@@ -53,5 +53,5 @@ The cart optionally asks for the customer's name, then records it with the check
 This project is ready to be uploaded to GitHub and connected to Vercel for public hosting.
 
 git add .
-git commit -m " Burger menu correction logo correction and"
+git commit -m " Custom order correction"
 git push origin main
