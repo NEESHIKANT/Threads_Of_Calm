@@ -74,7 +74,7 @@ export default function Home() {
 
 	return (
 		<main>
-			<nav className="nav">
+			<nav className="nav home-nav">
 				<a className="brand" href="/"><img src="/logo.png" alt="Threads of Calm logo" /></a>
 				<button
 					className="mobile-menu-toggle"
@@ -111,7 +111,7 @@ export default function Home() {
 					{searchOpen && <form className="nav-search" onSubmit={(event) => { event.preventDefault(); const params = new URLSearchParams(); if (query.trim()) params.set("q", query.trim()); router.push(`/shop${params.size ? `?${params.toString()}` : ""}`); }}><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all products..." aria-label="Search all products"/><button type="button" aria-label="Close search" onClick={() => { setQuery(""); setSearchOpen(false); }}>×</button></form>}
 					<button aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>⌕</button>
 					<a className="cart" href="/cart" aria-label={`View cart, ${cartCount} items`}>🛒<b>{cartCount}</b></a>
-					<a className="whatsapp" href={`https://wa.me/9040710818?text=${inquiryMessage}`}>◉ &nbsp; Custom Orders</a>
+					<a className="whatsapp" href={`https://wa.me/9040710818?text=${inquiryMessage}`} aria-label="Contact us about custom orders">◉ &nbsp; Custom Orders</a>
 				</div>
 			</nav>
 

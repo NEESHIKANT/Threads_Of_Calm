@@ -53,5 +53,5 @@ The cart optionally asks for the customer's name, then records it with the check
 This project is ready to be uploaded to GitHub and connected to Vercel for public hosting.
 
 git add .
-git commit -m " Share option added Product card corrected"
+git commit -m " Card correction logo placement and"
 git push origin main
