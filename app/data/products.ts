@@ -7,6 +7,8 @@ import { fridgeMagnetProducts } from "./products/fridge-magnets";
 import { homeDecorProducts } from "./products/home-decor";
 import { keyChainProducts } from "./products/key-chains";
 import { petProductProducts } from "./products/pet-products";
+import { seasonalProducts } from "./products/seasonal";
+import { CHRISTMAS_ENABLED } from "../christmas-config";
 
 export type { Product, ProductCategory } from "./products/types";
 
@@ -21,4 +23,5 @@ export const products = [
   ...earringProducts,
   ...bookmarkProducts,
   ...accessoryProducts,
+  ...(CHRISTMAS_ENABLED ? seasonalProducts : []),
 ];

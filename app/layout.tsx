@@ -1,5 +1,6 @@
 import "./globals.css";
-// import ChristmasSleigh from "./components/ChristmasSleigh";
+import ChristmasSleigh from "./components/ChristmasSleigh";
+import { CHRISTMAS_ENABLED } from "./christmas-config";
 
 export const metadata = {
   title: "Threads of Calm",
@@ -17,10 +18,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-scroll-behavior="smooth">
       <body>
         {children}
-        {/* <div className="christmas-snow christmas-snow--light" aria-hidden="true" />
-        <div className="christmas-snow christmas-snow--steady" aria-hidden="true" />
-        <div className="christmas-snow christmas-snow--close" aria-hidden="true" />
-        <ChristmasSleigh /> */}
+        {/* CHRISTMAS ANIMATIONS START */}
+        {CHRISTMAS_ENABLED && (
+          <>
+            <div className="christmas-snow christmas-snow--light" aria-hidden="true" />
+            <div className="christmas-snow christmas-snow--steady" aria-hidden="true" />
+            <div className="christmas-snow christmas-snow--close" aria-hidden="true" />
+            <ChristmasSleigh />
+          </>
+        )}
+        {/* CHRISTMAS ANIMATIONS END */}
       </body>
     </html>
   );

@@ -5,14 +5,17 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { products, type Product, type ProductCategory } from "../data/products";
+import { seasonalProducts } from "../data/products/seasonal";
 import { bestsellerProducts } from "../data/products/bestsellers";
+import { CHRISTMAS_ENABLED } from "../christmas-config";
 
 type CartItem = Product & { quantity: number };
-type ShopCategory = "All" | ProductCategory | "Bestsellers";
+type ShopCategory = "All" | ProductCategory | "Bestsellers" | "Christmas";
 
 const categoryOptions: ShopCategory[] = [
   "All",
   "Bestsellers",
+  ...(CHRISTMAS_ENABLED ? ["Christmas" as const] : []),
   "Home Décor",
   "Bag Charms",
   "Fridge Magnets",
@@ -104,12 +107,15 @@ function ShopPageContent() {
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const categoryProducts = selectedCategory === "Bestsellers"
     ? bestsellerProducts
-    : selectedCategory === "All"
-      ? shuffledProducts
-      : products;
+    : selectedCategory === "Christmas"
+      ? seasonalProducts
+      : selectedCategory === "All"
+        ? shuffledProducts
+        : products;
   const filteredProducts = categoryProducts.filter((product) => {
     const matchesCategory = selectedCategory === "All"
       || selectedCategory === "Bestsellers"
+      || selectedCategory === "Christmas"
       || product.category === selectedCategory;
     const searchableText = `${product.name} ${product.description} ${product.category}`.toLocaleLowerCase();
     return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
@@ -197,6 +203,7 @@ function ShopPageContent() {
             <Link className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></Link>
             <div className="category-menu">
               <Link href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></Link>
+              {CHRISTMAS_ENABLED && <Link href="/shop?category=Christmas" onClick={() => setMobileMenuOpen(false)}>Christmas <small>Handmade gifts for festive celebrations</small></Link>}
               <Link href="/shop?category=Home%20D%C3%A9cor" onClick={() => setMobileMenuOpen(false)}>Home Décor <small>Wall hangings & crochet pots</small></Link>
               <Link href="/shop?category=Bag%20Charms" onClick={() => setMobileMenuOpen(false)}>Bag Charms <small>Little handmade accessories</small></Link>
               <Link href="/shop?category=Fridge%20Magnets" onClick={() => setMobileMenuOpen(false)}>Fridge Magnets <small>Cheerful handmade keepsakes</small></Link>
@@ -219,8 +226,8 @@ function ShopPageContent() {
       <section className="all-products-page">
         <header className="all-products-heading">
           <p className="eyebrow">MADE WITH CALM, STITCHED WITH LOVE</p>
-          <h1>{selectedCategory === "Bestsellers" ? "Bestsellers" : "All Handmade Pieces"} <span>〰</span></h1>
-          <p>{selectedCategory === "Bestsellers" ? "Browse our most-loved handmade pieces." : "Browse the full collection of thoughtful crochet gifts, accessories, and home décor."}</p>
+          <h1>{selectedCategory === "Bestsellers" ? "Bestsellers" : selectedCategory === "Christmas" ? "Christmas Gifts" : "All Handmade Pieces"} <span>〰</span></h1>
+          <p>{selectedCategory === "Bestsellers" ? "Browse our most-loved handmade pieces." : selectedCategory === "Christmas" ? "Handmade gifts for stockings, Secret Santa and cosy celebrations." : "Browse the full collection of thoughtful crochet gifts, accessories, and home décor."}</p>
         </header>
 
         <div className="all-products-toolbar">
@@ -252,7 +259,9 @@ function ShopPageContent() {
               ? products.length
               : category === "Bestsellers"
                 ? bestsellerProducts.length
-                : products.filter((product) => product.category === category).length;
+                : category === "Christmas"
+                  ? seasonalProducts.length
+                  : products.filter((product) => product.category === category).length;
             return (
               <button
                 className={selectedCategory === category ? "category-chip selected" : "category-chip"}

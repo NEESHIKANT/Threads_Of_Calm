@@ -52,6 +52,51 @@ The cart optionally asks for the customer's name, then records it with the check
 
 This project is ready to be uploaded to GitHub and connected to Vercel for public hosting.
 
+## Remove the Christmas theme after Christmas
+
+The quickest way to restore the normal website is to change the seasonal switch in [`app/christmas-config.ts`](./app/christmas-config.ts):
+
+```ts
+export const CHRISTMAS_ENABLED = false;
+```
+
+This removes the Christmas homepage feature and the global snow/sleigh animations. It does not remove the seasonal source blocks.
+
+### Add Christmas products
+
+Add products to [`app/data/products/seasonal.ts`](./app/data/products/seasonal.ts). Each entry follows the regular [`Product` type](./app/data/products/types.ts). Give every product a unique `id`, choose one of the existing product categories, and put its image in [`public/product_images/seasonal/`](./public/product_images/seasonal/), using a matching path such as `/product_images/seasonal/Christmas Tree Decor.png`. Products added to this file automatically appear in the Christmas homepage section and the `/shop?category=Christmas` category. They are also registered in the main product catalog so product detail pages and checkout can find them.
+
+To permanently remove the Christmas code, delete or comment out these marked blocks:
+
+1. [`app/christmas-config.ts`](./app/christmas-config.ts)
+   - Delete the whole file after removing its imports and switch from the homepage, shop, and layout files.
+2. [`app/data/products/seasonal.ts`](./app/data/products/seasonal.ts)
+   - Remove its import from `app/data/products.ts`, `app/page.tsx`, and `app/shop/page.tsx`, then delete the file.
+3. [`app/page.tsx`](./app/page.tsx)
+   - Remove the import of `CHRISTMAS_ENABLED`.
+   - Remove the import of `seasonalProducts`.
+   - Remove the block from `// CHRISTMAS SECTION START` to `// CHRISTMAS SECTION END`.
+   - Remove the JSX block from `{/* CHRISTMAS SECTION START */}` to `{/* CHRISTMAS SECTION END */}`.
+   - Remove the conditional Christmas link from the Categories dropdown.
+4. [`app/shop/page.tsx`](./app/shop/page.tsx)
+   - Remove the `CHRISTMAS_ENABLED` and `seasonalProducts` imports.
+   - Remove `"Christmas"` from the shop category type and category options.
+   - Remove the Christmas product filtering and Christmas-specific heading/count branches.
+   - Remove the conditional Christmas link from the shop Categories dropdown.
+5. [`app/data/products.ts`](./app/data/products.ts)
+   - Remove the import and spread of `seasonalProducts`.
+   - Remove the `CHRISTMAS_ENABLED` import after the seasonal spread is removed.
+6. [`app/layout.tsx`](./app/layout.tsx)
+   - Remove the `CHRISTMAS_ENABLED` import.
+   - Remove the block from `{/* CHRISTMAS ANIMATIONS START */}` to `{/* CHRISTMAS ANIMATIONS END */}`.
+   - If the sleigh is no longer used anywhere else, remove `import ChristmasSleigh from "./components/ChristmasSleigh";`.
+7. [`app/globals.css`](./app/globals.css)
+   - Remove the CSS block between `/* CHRISTMAS ANIMATION STYLES START */` and `/* CHRISTMAS ANIMATION STYLES END */`.
+   - Remove the desktop homepage block between `/* CHRISTMAS HOMEPAGE STYLES START */` and `/* CHRISTMAS HOMEPAGE STYLES END */`.
+   - Remove the mobile block between `/* CHRISTMAS MOBILE STYLES START */` and `/* CHRISTMAS MOBILE STYLES END */`.
+8. [`app/components/ChristmasSleigh.tsx`](./app/components/ChristmasSleigh.tsx)
+   - Delete this file after removing the `ChristmasSleigh` import and conditional animation block from `app/layout.tsx`.
+
 git add .
-git commit -m " Custom order correction"
+git commit -m " Christmas Products added"
 git push origin main

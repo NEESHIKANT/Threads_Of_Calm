@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { products, type Product, type ProductCategory } from "./data/products";
+import { seasonalProducts } from "./data/products/seasonal";
 import { bestsellerProducts } from "./data/products/bestsellers";
 import bulkOrders from "../product_images/Bulk Orders Bigger Savings.png";
 import handmadeLove from "../product_images/Handmade with Love.png";
 import favouriteColours from "../product_images/Made in your favourite Colours.png";
 import panIndiaShipping from "../product_images/Pan India Shipping.png";
 import perfectForGifting from "../product_images/Perfect for gifting.png";
+import { CHRISTMAS_ENABLED } from "./christmas-config";
 
 type CartItem = Product & { quantity: number };
 
@@ -21,6 +23,10 @@ const collectionCategories = products.reduce<Array<{ name: ProductCategory; imag
 	}
 	return categories;
 }, []);
+
+// CHRISTMAS SECTION START
+const christmasGifts = seasonalProducts.slice(0, 4);
+// CHRISTMAS SECTION END
 
 export default function Home() {
 	const router = useRouter();
@@ -115,6 +121,7 @@ export default function Home() {
 						<a className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></a>
 						<div className="category-menu">
 							<a href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></a>
+							{CHRISTMAS_ENABLED && <a href="/shop?category=Christmas" onClick={() => setMobileMenuOpen(false)}>Christmas <small>Handmade gifts for festive celebrations</small></a>}
 							<a href="/shop?category=Home%20D%C3%A9cor" onClick={() => setMobileMenuOpen(false)}>Home Décor <small>Wall hangings & crochet pots</small></a>
 							<a href="/shop?category=Bag%20Charms" onClick={() => setMobileMenuOpen(false)}>Bag Charms <small>Little handmade accessories</small></a>
 							<a href="/shop?category=Fridge%20Magnets" onClick={() => setMobileMenuOpen(false)}>Fridge Magnets <small>Cheerful handmade keepsakes</small></a>
@@ -137,6 +144,32 @@ export default function Home() {
 			</nav>
 
 			<section className="hero" id="home"><div className="hero-copy"><p className="eyebrow">HANDCRAFTED CROCHET CREATIONS</p><h1>Handmade<br />Things for a<br /><em>Happier Everyday</em> <span>〰</span></h1><p className="intro">Crochet gifts, décor and accessories<br />made with love, one stitch at a time.</p><a className="shop-btn" href="#collection">Shop Our Collection &nbsp; →</a><div className="promises"><span className="promise-item"><img src={handmadeLove.src} alt="Handmade with Love" /><small>Handmade<br />with Love</small></span><span className="promise-item"><img src={perfectForGifting.src} alt="Perfect for gifting" /><small>Perfect<br />for Gifting</small></span><span className="promise-item"><img src={panIndiaShipping.src} alt="Pan India Shipping" /><small>Pan India<br />Shipping</small></span><span className="promise-item"><img src={favouriteColours.src} alt="Made in your favourite Colours" /><small>Made in Your <br />Favourite Colours!</small></span><span className="promise-item"><img src={bulkOrders.src} alt="Bulk Orders Bigger Savings" /><small>Bulk Orders,<br />Bigger Savings!</small></span></div></div><div className="hero-photo leaves-photo"><img src="/product_images/banner.png" alt="Threads of Calm crochet banner" /></div></section>
+
+						{/* CHRISTMAS SECTION START */}
+						{CHRISTMAS_ENABLED && (
+						<section className="christmas-section" aria-labelledby="christmas-heading">
+							<div className="christmas-copy">
+								<p className="christmas-eyebrow">Christmas 2026</p>
+								<h2 id="christmas-heading">Wrap joy in every stitch <span>✦</span></h2>
+								<p>Thoughtful handmade gifts for stockings, Secret Santa and cosy celebrations.</p>
+								<a href="/shop?category=Christmas" className="christmas-cta">Shop Christmas Gifts <span aria-hidden="true">→</span></a>
+							</div>
+							<div className="christmas-gift-grid">
+								{christmasGifts.map((product) => (
+									<a className="christmas-gift-card" href={`/product/${product.id}`} key={product.id}>
+										<span className="christmas-gift-image">
+											<img src={product.image} alt={product.name} loading="lazy" />
+										</span>
+										<span className="christmas-gift-info">
+											<strong>{product.name}</strong>
+											<small>{product.price}</small>
+										</span>
+									</a>
+								))}
+							</div>
+						</section>
+						)}
+						{/* CHRISTMAS SECTION END */}
 
 						<section className="collection" id="collection">
 							<div className="section-heading">
