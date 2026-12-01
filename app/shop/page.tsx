@@ -245,6 +245,7 @@ function ShopPageContent() {
 
               return (
                 <article className="product all-product" key={product.name}>
+                  <Link className="all-product-card-link" href={`/product/${product.id}`} aria-label={`View ${product.name}`} />
                   {productSlides.length > 1 ? (
                     <div className="product-image-carousel">
                       {currentSlide.isVideo ? (
