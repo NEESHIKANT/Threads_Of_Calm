@@ -26,7 +26,10 @@ export default function AboutPage() {
           <Link href="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
           <Link href="/shop" onClick={() => setMobileMenuOpen(false)}>Shop</Link>
           <Link className="active" href="/about" onClick={() => setMobileMenuOpen(false)}>About Us</Link>
-          <div className="nav-dropdown">
+          <div className="nav-dropdown" onMouseLeave={(event) => {
+            const menu = event.currentTarget.querySelector<HTMLDivElement>(".category-menu");
+            if (menu) menu.scrollTop = 0;
+          }}>
             <Link className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></Link>
             <div className="category-menu">
               <Link href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></Link>
@@ -39,6 +42,7 @@ export default function AboutPage() {
               <Link href="/shop?category=Earrings" onClick={() => setMobileMenuOpen(false)}>Earrings <small>Lightweight crochet accessories</small></Link>
               <Link href="/shop?category=Bookmarks" onClick={() => setMobileMenuOpen(false)}>Bookmarks <small>Pretty little reading companions</small></Link>
               <Link href="/shop?category=Accessories" onClick={() => setMobileMenuOpen(false)}>Accessories <small>Handmade crochet extras</small></Link>
+              <Link href="/shop?category=Winter%20Collection" onClick={() => setMobileMenuOpen(false)}>Winter Collection <small>Cozy handmade pieces for the season</small></Link>
             </div>
           </div>
           <Link href="/#contact" onClick={() => setMobileMenuOpen(false)}>Contact</Link>

@@ -129,4 +129,13 @@ export const homeDecorProducts: Product[] = [
     categoryAnchor: "category-home-decor",
     description: "A handmade crochet Shubh Labh hanging with bright yellow flowers, pearl detailing and matching tassels. A lovely addition to your festive home décor! 💛",
   },
+  {
+    id: "sunny-days-crochet-flower-pot",
+    name: "Sunny Days Crochet Flower Pot",
+    price: "₹499",
+    image: "/product_images/home-decor/Sunny Days Crochet Flower Pot.png",
+    category: "Home Décor",
+    categoryAnchor: "category-home-decor",
+    description: "A cheerful handmade crochet sunflower pot featuring two bright blooms and lush green leaves. A lovely forever-flower decor piece to bring warmth and sunshine to any space. 🌻",
+  },
 ];

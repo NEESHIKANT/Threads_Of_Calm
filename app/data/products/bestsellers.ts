@@ -1,8 +1,9 @@
 import { products } from "../products";
 
 export const bestsellerProductIds = [
-  "sunshine-hug-curtain-tiebacks",
+  "spider-man-beanie",
   "bubbles-the-little-whale-keychain",
+  "sunshine-hug-curtain-tiebacks",
   "cocoa-quartet-bag-charm",
   "ivory-rosette",
   "daisy-bloom-crochet-pot",

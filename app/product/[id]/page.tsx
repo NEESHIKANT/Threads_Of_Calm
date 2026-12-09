@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { products, type Product } from "../../data/products";
 import { getProductTotalPrice } from "../../data/products/pricing";
 
-type CartItem = Product & { quantity: number };
+type CartItem = Product & { quantity: number; variantName?: string };
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -55,6 +55,13 @@ export default function ProductDetailPage() {
   const addToCart = (amount: number) => {
     if (!product) return;
 
+    const variant = product.variants?.[imageIndex];
+    const cartProduct: CartItem = {
+      ...product,
+      ...(variant ? { name: variant.name, image: variant.image, variantName: variant.name } : {}),
+      quantity: amount,
+    };
+
     let cart: CartItem[] = [];
     try {
       cart = JSON.parse(localStorage.getItem("threads-of-calm-cart") ?? "[]") as CartItem[];
@@ -62,12 +69,12 @@ export default function ProductDetailPage() {
       cart = [];
     }
 
-    const currentItem = cart.find((item) => item.id === product.id);
+    const currentItem = cart.find((item) => item.id === product.id && item.variantName === cartProduct.variantName);
     const nextCart = currentItem
-      ? cart.map((item) => item.id === product.id
-        ? { ...item, ...product, quantity: item.quantity + amount }
+      ? cart.map((item) => item.id === product.id && item.variantName === cartProduct.variantName
+        ? { ...item, ...cartProduct, quantity: item.quantity + amount }
         : item)
-      : [...cart, { ...product, quantity: amount }];
+      : [...cart, cartProduct];
 
     localStorage.setItem("threads-of-calm-cart", JSON.stringify(nextCart));
     setAddedQuantity(amount);
@@ -161,7 +168,7 @@ export default function ProductDetailPage() {
                   className="product-detail-main-video"
                 />
               ) : (
-                <Image src={gallerySlide.src} alt={product.name} fill priority sizes="(max-width: 700px) 94vw, 55vw" />
+                <Image src={gallerySlide.src} alt={product.variants?.[imageIndex]?.name ?? product.name} fill priority sizes="(max-width: 700px) 94vw, 55vw" />
               )}
             </div>
             {gallerySlides.length > 1 && (
@@ -254,7 +261,7 @@ export default function ProductDetailPage() {
             )}
           </div>
           <div className="product-detail-info">
-            <h1>{product.name}</h1>
+            <h1>{product.variants?.[imageIndex]?.name ?? product.name}</h1>
             <p className="product-detail-price">{product.price}</p>
             <p className="product-detail-description">{product.description}</p>
 

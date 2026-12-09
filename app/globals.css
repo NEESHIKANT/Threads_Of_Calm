@@ -132,6 +132,10 @@ body {
   display: grid;
   gap: 3px;
   padding: 10px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   visibility: hidden;
   opacity: 0;
   transform: translateY(8px);
@@ -141,6 +145,7 @@ body {
   box-shadow: 0 16px 34px rgba(53, 37, 28, .16);
   transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
 }
+.category-menu::-webkit-scrollbar { display: none; }
 .nav-dropdown:hover .category-menu,
 .nav-dropdown:focus-within .category-menu {
   visibility: visible;

@@ -9,7 +9,7 @@ import { seasonalProducts } from "../data/products/seasonal";
 import { bestsellerProducts } from "../data/products/bestsellers";
 import { CHRISTMAS_ENABLED } from "../christmas-config";
 
-type CartItem = Product & { quantity: number };
+type CartItem = Product & { quantity: number; variantName?: string };
 type ShopCategory = "All" | ProductCategory | "Bestsellers" | "Christmas";
 
 const categoryOptions: ShopCategory[] = [
@@ -25,6 +25,7 @@ const categoryOptions: ShopCategory[] = [
   "Earrings",
   "Bookmarks",
   "Accessories",
+  "Winter Collection",
 ];
 
 const getStableProductOrder = (productId: string) => {
@@ -79,7 +80,7 @@ function ShopPageContent() {
       setCart(savedCart
         ? (JSON.parse(savedCart) as CartItem[]).map((item) => {
           const currentProduct = products.find((product) => product.id === item.id);
-          return currentProduct ? { ...item, ...currentProduct } : item;
+          return currentProduct ? { ...currentProduct, ...item } : item;
         })
         : []);
     } catch {
@@ -169,12 +170,14 @@ function ShopPageContent() {
     router.replace(params.toString() ? `/shop?${params.toString()}` : "/shop");
   };
 
-  const changeQuantity = (product: Product, change: number) => {
+  const changeQuantity = (product: Product & { variantName?: string }, change: number) => {
     setCart((items) => {
-      const current = items.find((item) => item.id === product.id);
-      if (!current && change > 0) return [...items, { ...product, quantity: change }];
+      const current = items.find((item) => item.id === product.id && item.variantName === product.variantName);
+      if (!current && change > 0) return [...items, { ...product, quantity: change } as CartItem];
       return items
-        .map((item) => item.id === product.id ? { ...item, ...product, quantity: item.quantity + change } : item)
+        .map((item) => item.id === product.id && item.variantName === product.variantName
+          ? { ...item, ...product, quantity: item.quantity + change }
+          : item)
         .filter((item) => item.quantity > 0);
     });
   };
@@ -199,7 +202,10 @@ function ShopPageContent() {
           <Link href="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
           <Link className="active" href="/shop" onClick={() => setMobileMenuOpen(false)}>Shop</Link>
           <Link href="/about" onClick={() => setMobileMenuOpen(false)}>About Us</Link>
-          <div className="nav-dropdown">
+          <div className="nav-dropdown" onMouseLeave={(event) => {
+            const menu = event.currentTarget.querySelector<HTMLDivElement>(".category-menu");
+            if (menu) menu.scrollTop = 0;
+          }}>
             <Link className="category-trigger" href="/shop" aria-haspopup="true" onClick={() => setMobileMenuOpen(false)}>Categories <span aria-hidden="true">⌄</span></Link>
             <div className="category-menu">
               <Link href="/shop?category=Bestsellers" onClick={() => setMobileMenuOpen(false)}>Bestsellers <small>Our most-loved handmade pieces</small></Link>
@@ -213,6 +219,7 @@ function ShopPageContent() {
               <Link href="/shop?category=Earrings" onClick={() => setMobileMenuOpen(false)}>Earrings <small>Lightweight crochet accessories</small></Link>
               <Link href="/shop?category=Bookmarks" onClick={() => setMobileMenuOpen(false)}>Bookmarks <small>Pretty little reading companions</small></Link>
               <Link href="/shop?category=Accessories" onClick={() => setMobileMenuOpen(false)}>Accessories <small>Handmade crochet extras</small></Link>
+              <Link href="/shop?category=Winter%20Collection" onClick={() => setMobileMenuOpen(false)}>Winter Collection <small>Cozy handmade pieces for the season</small></Link>
             </div>
           </div>
           <Link href="/#contact" onClick={() => setMobileMenuOpen(false)}>Contact</Link>
@@ -288,10 +295,14 @@ function ShopPageContent() {
               const productSlides = getProductSlides(product);
               const currentSlideIndex = productImageIndexes[product.id] ?? 0;
               const currentSlide = productSlides[currentSlideIndex] ?? productSlides[0];
+              const selectedVariant = product.variants?.[currentSlideIndex];
+              const displayProduct: Product & { variantName?: string } = selectedVariant
+                ? { ...product, name: selectedVariant.name, image: selectedVariant.image, variantName: selectedVariant.name }
+                : product;
 
               return (
                 <article className="product all-product" key={product.name}>
-                  <Link className="all-product-card-link" href={`/product/${product.id}`} aria-label={`View ${product.name}`} />
+                  <Link className="all-product-card-link" href={`/product/${product.id}`} aria-label={`View ${displayProduct.name}`} />
                   {productSlides.length > 1 ? (
                     <div className="product-image-carousel">
                       {currentSlide.isVideo ? (
@@ -305,7 +316,7 @@ function ShopPageContent() {
                       ) : (
                         <Image
                           src={currentSlide.src}
-                          alt={product.name}
+                          alt={displayProduct.name}
                           fill
                           sizes="(max-width: 600px) 94vw, (max-width: 900px) 46vw, 31vw"
                         />
@@ -355,11 +366,12 @@ function ShopPageContent() {
                   )}
                 <div className="all-product-info">
                   <span className="product-category">{product.category}</span>
-                  <h2><Link href={`/product/${product.id}`}>{product.name}</Link></h2>
+                  <h2><Link href={`/product/${product.id}`}>{displayProduct.name}</Link></h2>
                   <p className="all-product-description">{product.description}</p>
                   <strong>{product.price}</strong>
                   {(() => {
-                    const item = cart.find((cartItem) => cartItem.name === product.name);
+                    const cartProduct = displayProduct;
+                    const item = cart.find((cartItem) => cartItem.id === product.id && cartItem.variantName === cartProduct.variantName);
                     if (product.bundleOptions && !item) {
                       const showBundleOptions = bundleOpenProduct === product.name;
                       return (
@@ -379,7 +391,7 @@ function ShopPageContent() {
                                   className="product-bundle-option"
                                   onClick={() => {
                                     setBundleOpenProduct(null);
-                                    changeQuantity(product, option.quantity);
+                                    changeQuantity(cartProduct, option.quantity);
                                   }}
                                   type="button"
                                 >
@@ -393,12 +405,12 @@ function ShopPageContent() {
                     }
                     return item ? (
                       <div className="quantity-control product-quantity">
-                        <button aria-label={`Remove one ${product.name}`} onClick={() => changeQuantity(product, -1)}>−</button>
+                        <button aria-label={`Remove one ${cartProduct.name}`} onClick={() => changeQuantity(cartProduct, -1)}>−</button>
                         <span>{item.quantity}</span>
-                        <button aria-label={`Add one ${product.name}`} onClick={() => changeQuantity(product, 1)}>+</button>
+                        <button aria-label={`Add one ${cartProduct.name}`} onClick={() => changeQuantity(cartProduct, 1)}>+</button>
                       </div>
                     ) : (
-                      <button className="product-order" onClick={() => changeQuantity(product, 1)}>🛒 &nbsp; Add to Cart</button>
+                      <button className="product-order" onClick={() => changeQuantity(cartProduct, 1)}>🛒 &nbsp; Add to Cart</button>
                     );
                   })()}
                   </div>

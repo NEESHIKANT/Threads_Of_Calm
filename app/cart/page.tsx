@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { products, type Product } from "../data/products";
 import { getProductTotalPrice } from "../data/products/pricing";
 
-type CartItem = Product & { quantity: number };
+type CartItem = Product & { quantity: number; variantName?: string };
 
 const MINIMUM_ORDER_VALUE = 400;
 const FREE_SHIPPING_THRESHOLD = 850;
@@ -26,7 +26,7 @@ export default function CartPage() {
       setCart(savedCart
         ? (JSON.parse(savedCart) as CartItem[]).map((item) => {
           const currentProduct = products.find((product) => product.id === item.id);
-          return currentProduct ? { ...item, ...currentProduct } : item;
+          return currentProduct ? { ...currentProduct, ...item } : item;
         })
         : []);
     } catch {
@@ -42,9 +42,9 @@ export default function CartPage() {
     localStorage.setItem("threads-of-calm-cart", JSON.stringify(cart));
   }, [cart, hasHydratedCart]);
 
-  const changeQuantity = (product: Product, change: number) => {
+  const changeQuantity = (product: CartItem, change: number) => {
     setCart((items) => items
-      .map((item) => item.id === product.id
+      .map((item) => item.id === product.id && item.variantName === product.variantName
         ? { ...item, ...product, quantity: item.quantity + change }
         : item)
       .filter((item) => item.quantity > 0));
@@ -120,7 +120,7 @@ export default function CartPage() {
           <div className="cart-page-layout">
             <div className="cart-page-items">
               {cart.map((item) => (
-                <article className="cart-page-item" key={item.id}>
+                <article className="cart-page-item" key={`${item.id}-${item.variantName ?? "default"}`}>
                   <Link className="cart-page-image" href={`/product/${item.id}`} aria-label={`View ${item.name}`}>
                     <Image src={item.image} alt={item.name} fill sizes="(max-width: 600px) 25vw, 140px" />
                   </Link>
